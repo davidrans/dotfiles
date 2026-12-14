@@ -57,7 +57,7 @@ fi
 ####
 # Environment
 ####
-export VISUAL="$HOME/Applications/nvim.AppImage"
+export VISUAL=nvim
 export EDITOR="$VISUAL"
 export RIPGREP_CONFIG_PATH=~/.rgrc
 
@@ -79,7 +79,6 @@ alias gap='git add -p'
 alias fixup='git commit --amend --no-edit'
 alias amend='git commit --amend'
 alias vim='nvim'
-alias nvim='~/Applications/nvim.AppImage'
 alias tmux='tmux -2'
 
 # Notify when a long-running command finishes, e.g. `sleep 10; alert`
