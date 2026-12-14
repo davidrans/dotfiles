@@ -1,4 +1,7 @@
 # This is Git's per-user configuration file.
+[user]
+   name = David Rans
+   email = dave.g.rans@gmail.com
 [commit]
    verbose = true
 [color]
@@ -36,10 +39,6 @@
    diff-so-fancy
 [interactive]
    diffFilter = delta --color-only
-; [core]
-;    pager = /usr/share/doc/git/contrib/diff-highlight/diff-highlight | less
-; [interactive]
-;    diffFilter = /usr/share/doc/git/contrib/diff-highlight/diff-highlight | less
 [credential "https://github.com"]
 	helper = !/usr/bin/gh auth git-credential
 [init]

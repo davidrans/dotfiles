@@ -1,6 +1,0 @@
-# This is Git's per-user configuration file.
-[user]
-   name = David Rans
-   email = dave.g.rans@gmail.com
-[commit]
-   verbose = true

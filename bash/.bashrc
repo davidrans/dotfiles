@@ -88,7 +88,6 @@ fi
 #export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
 # some more ls aliases
-# alias ll='ls -alFh'
 alias ll='eza --hyperlink -alF'
 alias la='ls -A'
 alias l='ls -CF'
@@ -127,9 +126,6 @@ fi
 bind '"\e[A": history-search-backward'
 bind '"\e[B": history-search-forward'
 
-export VISUAL=vi
-export EDITOR="$VISUAL"
-set editing-mode vi
 
 ####
 # Bash Prompt
@@ -152,21 +148,17 @@ export GIT_PS1_SHOWCOLORHINTS=1
 export PS1="${GRE}\u ${WHI}\t${YEL}\$(__git_ps1 \" (%s)\") ${BLU}\h ${PUR}\w${NUL} \`$EXIT\`\n▶  "
 export PS1="\[\033[44m\]\[\033[1;37m\] DEV \[\033[m\] $PS1"
 
-# export FZF_DEFAULT_COMMAND='
-#    (git ls-tree -r --name-only HEAD ||
-#     find . -path "*/\.*" -prune -o -type f -print -o -type l -print |
-#        sed s/^..//) 2> /dev/null'
 export FZF_DEFAULT_COMMAND='
   (git ls-files --cached --others --exclude-standard ||
    find . -path "*/\.*" -prune -o -type f -print -o -type l -print |
       sed s/^..//) 2> /dev/null'
 
 # Allow globally install packages without sudo
-export PATH="~/.npm-packages/bin:$PATH"
-export N_PREFIX="~/.n"
+export PATH="$HOME/.npm-packages/bin:$PATH"
+export N_PREFIX="$HOME/.n"
 
 # Set up fzf key bindings and fuzzy completion
-eval "$(fzf --bash)"
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash
 
 export RIPGREP_CONFIG_PATH=~/.rgrc
 
