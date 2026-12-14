@@ -1,4 +1,38 @@
 --
+-- Plugins, managed by vim.pack. See `:help vim.pack`
+--
+-- Exact versions are pinned in nvim-pack-lock.json, next to this file.
+-- Update with :packupdate, then commit the lockfile.
+--
+-- Rebuild treesitter parsers whenever nvim-treesitter is updated.
+-- Must be defined before vim.pack.add().
+vim.api.nvim_create_autocmd('PackChanged', {
+  callback = function(ev)
+    if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
+      if not ev.data.active then
+        vim.cmd.packadd('nvim-treesitter')
+      end
+      vim.cmd('TSUpdate')
+    end
+  end,
+})
+
+local gh = function(repo) return 'https://github.com/' .. repo end
+vim.pack.add({
+  gh('sainnhe/gruvbox-material'),
+  gh('junegunn/fzf'),       -- fzf's own Vim plugin, needed by fzf.vim
+  gh('junegunn/fzf.vim'),
+  gh('tpope/vim-fugitive'),
+  gh('wsdjeg/vim-fetch'),
+  gh('neovim/nvim-lspconfig'),
+  gh('nvim-lualine/lualine.nvim'),
+  gh('mfussenegger/nvim-lint'),
+  gh('nvim-lua/plenary.nvim'),
+  gh('nvimtools/none-ls.nvim'),
+  { src = gh('nvim-treesitter/nvim-treesitter'), version = 'main' },
+})
+
+--
 -- Options
 --
 vim.o.tabstop = 3       -- number of visual spaces per TAB
@@ -46,7 +80,6 @@ vim.cmd.colorscheme('gruvbox-material')
 --
 -- fzf
 --
-vim.opt.runtimepath:append('~/.fzf')
 vim.keymap.set('n', '<C-a>', ':Files<CR>')
 vim.keymap.set('n', '<C-g>', ':Rg<CR>')
 -- Like fzf.vim's :Rg, but fuzzy-match only the line contents, not the file name
