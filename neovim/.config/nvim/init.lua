@@ -62,7 +62,7 @@ vim.lsp.config('psalm', {
   -- Wait 2 seconds before sending didChange
   cmd = { 'psalm', '--language-server', '--on-change-debounce-ms=2000' },
 })
-vim.lsp.enable({ 'pyright', 'psalm', 'ts_ls', 'eslint' })
+vim.lsp.enable({ 'ty', 'ruff', 'psalm', 'ts_ls', 'eslint' })
 
 -- [d and ]d are Neovim defaults. See `:help vim.diagnostic.*`
 vim.keymap.set('n', '<space>e', vim.diagnostic.open_float)
