@@ -84,12 +84,20 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 -- <Tab>/<S-Tab> move through the menu when it's open, and insert a tab otherwise.
--- <C-y> accepts an item, <C-e> closes the menu.
+-- <CR> or <C-y> accepts the highlighted item, <C-e> closes the menu.
 vim.keymap.set('i', '<Tab>', function()
   return vim.fn.pumvisible() == 1 and '<C-n>' or '<Tab>'
 end, { expr = true })
 vim.keymap.set('i', '<S-Tab>', function()
   return vim.fn.pumvisible() == 1 and '<C-p>' or '<S-Tab>'
+end, { expr = true })
+-- Only accept if an item is highlighted, so <CR> still starts a new line
+-- while the menu is open but you haven't picked anything.
+vim.keymap.set('i', '<CR>', function()
+  if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ 'selected' }).selected ~= -1 then
+    return '<C-y>'
+  end
+  return '<CR>'
 end, { expr = true })
 
 --
