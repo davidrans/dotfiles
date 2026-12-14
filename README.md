@@ -20,7 +20,7 @@ Plugins are git submodules under
 
 ### Add a new plugin
 ```
-git submodule add https://github.com/github/copilot.vim.git ./neovim/.local/share/nvim/site/pack/plugins/start/copilot.vim
+git submodule add https://github.com/tpope/vim-surround.git ./neovim/.local/share/nvim/site/pack/plugins/start/vim-surround
 ```
 
 ### Update all plugins
