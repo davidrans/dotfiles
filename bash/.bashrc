@@ -21,6 +21,19 @@ unset brew
 # fzf installed from git into ~/.fzf
 [ -d "$HOME/.fzf/bin" ] && PATH="$PATH:$HOME/.fzf/bin"
 
+# Node: nvm and pnpm, if installed
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+
+export PNPM_HOME="$HOME/.local/share/pnpm"
+if [ -d "$PNPM_HOME" ]; then
+  case ":$PATH:" in
+    *":$PNPM_HOME/bin:"*) ;;
+    *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+  esac
+fi
+
 # ~/.local/bin goes first so uv's Python wins over Homebrew's
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -57,7 +70,7 @@ fi
 ####
 # Environment
 ####
-export VISUAL="$HOME/Applications/nvim.AppImage"
+export VISUAL=nvim
 export EDITOR="$VISUAL"
 export RIPGREP_CONFIG_PATH=~/.rgrc
 
@@ -72,14 +85,13 @@ if [ -x /usr/bin/dircolors ]; then
     alias egrep='egrep --color=auto'
 fi
 
-alias ll='eza --hyperlink -alF'
+alias ll='eza --hyperlink -al --classify=auto'
 alias la='ls -A'
 alias l='ls -CF'
 alias gap='git add -p'
 alias fixup='git commit --amend --no-edit'
 alias amend='git commit --amend'
 alias vim='nvim'
-alias nvim='~/Applications/nvim.AppImage'
 alias tmux='tmux -2'
 
 # Notify when a long-running command finishes, e.g. `sleep 10; alert`
@@ -105,7 +117,6 @@ export GIT_PS1_SHOWDIRTYSTATE=1
 export GIT_PS1_SHOWUPSTREAM="auto"
 export GIT_PS1_SHOWCOLORHINTS=1
 export PS1="${GRE}\u ${WHI}\t${YEL}\$(__git_ps1 \" (%s)\") ${BLU}\h ${PUR}\w${NUL} \`$EXIT\`\n▶  "
-export PS1="\[\033[44m\]\[\033[1;37m\] DEV \[\033[m\] $PS1"
 
 ####
 # fzf
