@@ -15,6 +15,10 @@ stow neovim
 ```
 
 ## neovim
+Requires Neovim 0.12+, plus the
+[tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md)
+(0.26.1+) and a C compiler for nvim-treesitter to build parsers.
+
 Plugins are git submodules under
 `neovim/.local/share/nvim/site/pack/plugins/start/`.
 
