@@ -68,6 +68,31 @@ vim.keymap.set('i', 'kj', '<Esc>')
 vim.keymap.set({ 'n', 'v' }, 'y', '"+y')
 
 --
+-- Completion. See `:help ins-autocompletion` and `:help lsp-completion`
+--
+vim.o.autocomplete = true                         -- show the menu as you type
+vim.o.autocompletedelay = 100                     -- ms, so it doesn't flicker while typing fast
+vim.o.complete = '.,w,b,u'                        -- words from open buffers (LSP buffers: see LspAttach)
+vim.o.completeopt = 'menuone,noselect,popup,fuzzy'
+
+-- No autocomplete when writing prose
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'markdown', 'gitcommit', 'text' },
+  callback = function()
+    vim.bo.autocomplete = false
+  end,
+})
+
+-- <Tab>/<S-Tab> move through the menu when it's open, and insert a tab otherwise.
+-- <C-y> accepts an item, <C-e> closes the menu.
+vim.keymap.set('i', '<Tab>', function()
+  return vim.fn.pumvisible() == 1 and '<C-n>' or '<Tab>'
+end, { expr = true })
+vim.keymap.set('i', '<S-Tab>', function()
+  return vim.fn.pumvisible() == 1 and '<C-p>' or '<S-Tab>'
+end, { expr = true })
+
+--
 -- Theme
 --
 vim.o.termguicolors = true
@@ -106,6 +131,14 @@ vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist)
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('UserLspConfig', {}),
   callback = function(ev)
+    -- Autocomplete from the language server only, so names aren't listed twice.
+    -- Accepting an item with <C-y> also applies its extra edits, e.g. adding an import.
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client and client:supports_method('textDocument/completion') then
+      vim.bo[ev.buf].complete = 'o'
+      vim.lsp.completion.enable(true, client.id, ev.buf)
+    end
+
     local opts = { buffer = ev.buf }
     vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
     vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
