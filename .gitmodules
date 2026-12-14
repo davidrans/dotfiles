@@ -1,6 +1,3 @@
-[submodule "neovim/.local/share/nvim/site/pack/plugins/start/copilot.vim"]
-	path = neovim/.local/share/nvim/site/pack/plugins/start/copilot.vim
-	url = https://github.com/github/copilot.vim.git
 [submodule "neovim/.local/share/nvim/site/pack/plugins/start/gruvbox-material"]
 	path = neovim/.local/share/nvim/site/pack/plugins/start/gruvbox-material
 	url = https://github.com/sainnhe/gruvbox-material.git
@@ -24,10 +21,10 @@
 	url = https://github.com/mfussenegger/nvim-lint.git
 [submodule "neovim/.local/share/nvim/site/pack/plugins/start/plenary.nvim"]
 	path = neovim/.local/share/nvim/site/pack/plugins/start/plenary.nvim
-	url = git@github.com:nvim-lua/plenary.nvim.git
+	url = https://github.com/nvim-lua/plenary.nvim.git
 [submodule "neovim/.local/share/nvim/site/pack/plugins/start/none-ls.nvim"]
 	path = neovim/.local/share/nvim/site/pack/plugins/start/none-ls.nvim
-	url = git@github.com:nvimtools/none-ls.nvim.git
+	url = https://github.com/nvimtools/none-ls.nvim.git
 [submodule "neovim/.local/share/nvim/site/pack/plugins/start/nvim-treesitter"]
 	path = neovim/.local/share/nvim/site/pack/plugins/start/nvim-treesitter
 	url = https://github.com/nvim-treesitter/nvim-treesitter.git
