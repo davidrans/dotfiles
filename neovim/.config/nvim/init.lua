@@ -1,4 +1,38 @@
 --
+-- Plugins, managed by vim.pack. See `:help vim.pack`
+--
+-- Exact versions are pinned in nvim-pack-lock.json, next to this file.
+-- Update with :packupdate, then commit the lockfile.
+--
+-- Rebuild treesitter parsers whenever nvim-treesitter is updated.
+-- Must be defined before vim.pack.add().
+vim.api.nvim_create_autocmd('PackChanged', {
+  callback = function(ev)
+    if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then
+      if not ev.data.active then
+        vim.cmd.packadd('nvim-treesitter')
+      end
+      vim.cmd('TSUpdate')
+    end
+  end,
+})
+
+local gh = function(repo) return 'https://github.com/' .. repo end
+vim.pack.add({
+  gh('sainnhe/gruvbox-material'),
+  gh('junegunn/fzf'),       -- fzf's own Vim plugin, needed by fzf.vim
+  gh('junegunn/fzf.vim'),
+  gh('tpope/vim-fugitive'),
+  gh('wsdjeg/vim-fetch'),
+  gh('neovim/nvim-lspconfig'),
+  gh('nvim-lualine/lualine.nvim'),
+  gh('mfussenegger/nvim-lint'),
+  gh('nvim-lua/plenary.nvim'),
+  gh('nvimtools/none-ls.nvim'),
+  { src = gh('nvim-treesitter/nvim-treesitter'), version = 'main' },
+})
+
+--
 -- Options
 --
 vim.o.tabstop = 3       -- number of visual spaces per TAB
@@ -46,7 +80,6 @@ vim.cmd.colorscheme('gruvbox-material')
 --
 -- fzf
 --
-vim.opt.runtimepath:append('~/.fzf')
 vim.keymap.set('n', '<C-a>', ':Files<CR>')
 vim.keymap.set('n', '<C-g>', ':Rg<CR>')
 -- Like fzf.vim's :Rg, but fuzzy-match only the line contents, not the file name
@@ -57,32 +90,25 @@ command! -bang -nargs=* Rg call fzf#vim#grep("rg --column --line-number --no-hea
 --
 -- LSP
 --
-local nvim_lsp = require('lspconfig')
-nvim_lsp.pyright.setup {}
-nvim_lsp.psalm.setup {
+-- Server configs come from nvim-lspconfig's lsp/ directory. See `:help lsp-config`
+vim.lsp.config('psalm', {
   -- Wait 2 seconds before sending didChange
   cmd = { 'psalm', '--language-server', '--on-change-debounce-ms=2000' },
-}
-nvim_lsp.ts_ls.setup {}
-nvim_lsp.eslint.setup {}
+})
+vim.lsp.enable({ 'ty', 'ruff', 'psalm', 'ts_ls', 'eslint' })
 
--- See `:help vim.diagnostic.*`
+-- [d and ]d are Neovim defaults. See `:help vim.diagnostic.*`
 vim.keymap.set('n', '<space>e', vim.diagnostic.open_float)
-vim.keymap.set('n', '[d', vim.diagnostic.goto_prev)
-vim.keymap.set('n', ']d', vim.diagnostic.goto_next)
 vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist)
 
 -- Buffer-local mappings once a language server attaches. See `:help vim.lsp.*`
+-- Neovim already sets K (hover) and <c-x><c-o> completion for LSP buffers.
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('UserLspConfig', {}),
   callback = function(ev)
-    -- Enable completion triggered by <c-x><c-o>
-    vim.bo[ev.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
-
     local opts = { buffer = ev.buf }
     vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
     vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-    vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
     vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
     vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help, opts)
     vim.keymap.set('n', '<space>wa', vim.lsp.buf.add_workspace_folder, opts)
@@ -93,7 +119,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
     vim.keymap.set('n', '<space>rn', vim.lsp.buf.rename, opts)
     vim.keymap.set({ 'n', 'v' }, '<space>ca', vim.lsp.buf.code_action, opts)
-    vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
+    -- nowait: don't pause for Neovim's default grr/grn/gra/gri mappings
+    vim.keymap.set('n', 'gr', vim.lsp.buf.references, { buffer = ev.buf, nowait = true })
     vim.keymap.set('n', '<space>f', function()
       vim.lsp.buf.format { async = true }
     end, opts)
@@ -148,10 +175,14 @@ require('lualine').setup {
 --
 -- Treesitter
 --
-require('nvim-treesitter.configs').setup {
-  ensure_installed = { 'python', 'php', 'javascript', 'typescript', 'tsx', 'html', 'css', 'json', 'yaml', 'lua', 'bash', 'dockerfile', 'vim', 'markdown' },
-  auto_install = true,
-  highlight = {
-    enable = true,
-  },
+-- Needs the tree-sitter CLI and a C compiler. Run :TSUpdate after upgrading the plugin.
+require('nvim-treesitter').install {
+  'python', 'php', 'javascript', 'typescript', 'tsx', 'html', 'css', 'json',
+  'yaml', 'lua', 'bash', 'dockerfile', 'vim', 'markdown',
 }
+-- Highlight with treesitter in any buffer that has a parser installed
+vim.api.nvim_create_autocmd('FileType', {
+  callback = function(ev)
+    pcall(vim.treesitter.start, ev.buf)
+  end,
+})

@@ -5,25 +5,36 @@ directory is a package that gets symlinked into `$HOME`.
 
 ## Install
 ```
-git clone --recurse-submodules https://github.com/davidrans/dotfiles.git
+git clone https://github.com/davidrans/dotfiles.git
 sudo apt install stow
 cd dotfiles
 rm ~/.bashrc
-stow bash git rg tmux
-mkdir -p ~/.local/share/nvim/site/pack/plugins/start
-stow neovim
+stow bash git rg tmux neovim
 ```
 
 ## neovim
-Plugins are git submodules under
-`neovim/.local/share/nvim/site/pack/plugins/start/`.
+Requires Neovim 0.12+, plus the
+[tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md)
+(0.26.1+) and a C compiler for nvim-treesitter to build parsers.
 
-### Add a new plugin
-```
-git submodule add https://github.com/tpope/vim-surround.git ./neovim/.local/share/nvim/site/pack/plugins/start/vim-surround
-```
+Plugins are managed by Neovim's built-in `vim.pack` (`:help vim.pack`). They
+are listed at the top of `init.lua`, and the exact version of each one is
+pinned in `nvim-pack-lock.json`. On first start, Neovim installs every plugin
+at its pinned version.
 
-### Update all plugins
+### Add a plugin
+Add it to the `vim.pack.add()` list in `init.lua`, run `:restart`, and commit
+`init.lua` and `nvim-pack-lock.json`.
+
+### Remove a plugin
+Remove it from the list, run `:restart`, then `:packdel <name>`. Commit both files.
+
+### Update plugins
+Run `:packupdate`, review the changes, and `:write` to apply them (`:quit` to
+cancel). Then commit `nvim-pack-lock.json`.
+
+### Revert an update
 ```
-git submodule update --remote
+git checkout HEAD~1 -- neovim/.config/nvim/nvim-pack-lock.json
 ```
+In Neovim, run `:restart`, then `:packupdate ++offline ++lockfile` and `:write`.
