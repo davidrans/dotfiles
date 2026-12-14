@@ -68,31 +68,44 @@ vim.keymap.set('i', 'kj', '<Esc>')
 vim.keymap.set({ 'n', 'v' }, 'y', '"+y')
 
 --
--- Completion. See `:help ins-autocompletion` and `:help lsp-completion`
+-- Completion. See `:help ins-completion` and `:help lsp-completion`
 --
-vim.o.autocomplete = true                         -- show the menu as you type
-vim.o.autocompletedelay = 100                     -- ms, so it doesn't flicker while typing fast
-vim.o.complete = '.,w,b,u'                        -- words from open buffers (LSP buffers: see LspAttach)
-vim.o.completeopt = 'menuone,noselect,popup,fuzzy'
+-- The menu only opens when you press <Tab> after some text. It asks the
+-- language server if the buffer has one, otherwise uses words from open buffers.
+-- The first item is highlighted but not inserted; <Tab>/<S-Tab> move through
+-- the menu, <CR> or <C-y> accepts, <C-e> closes.
+vim.o.completeopt = 'menuone,noinsert,popup,fuzzy'
 
--- No autocomplete when writing prose
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'markdown', 'gitcommit', 'text' },
+vim.keymap.set('i', '<Tab>', function()
+  if vim.fn.pumvisible() == 1 then
+    return '<C-n>'
+  end
+  -- Nothing to complete (start of line, after a space): insert a tab
+  local col = vim.fn.col('.') - 1
+  if col == 0 or not vim.fn.getline('.'):sub(col, col):match('[%w_.]') then
+    return '<Tab>'
+  end
+  if #vim.lsp.get_clients({ bufnr = 0, method = 'textDocument/completion' }) > 0 then
+    vim.schedule(vim.lsp.completion.get)
+    return ''
+  end
+  return '<C-n>'
+end, { expr = true })
+-- While the menu is open, ask the language server again on each letter typed.
+-- Neovim's own re-filtering drops matches from incomplete LSP results:
+-- https://github.com/neovim/neovim/issues/38310
+vim.api.nvim_create_autocmd('InsertCharPre', {
   callback = function()
-    vim.bo.autocomplete = false
+    if vim.fn.pumvisible() == 1 and vim.v.char:match('[%w_]')
+      and #vim.lsp.get_clients({ bufnr = 0, method = 'textDocument/completion' }) > 0 then
+      vim.schedule(vim.lsp.completion.get)
+    end
   end,
 })
-
--- <Tab>/<S-Tab> move through the menu when it's open, and insert a tab otherwise.
--- <CR> or <C-y> accepts the highlighted item, <C-e> closes the menu.
-vim.keymap.set('i', '<Tab>', function()
-  return vim.fn.pumvisible() == 1 and '<C-n>' or '<Tab>'
-end, { expr = true })
 vim.keymap.set('i', '<S-Tab>', function()
   return vim.fn.pumvisible() == 1 and '<C-p>' or '<S-Tab>'
 end, { expr = true })
--- Only accept if an item is highlighted, so <CR> still starts a new line
--- while the menu is open but you haven't picked anything.
+-- Accept the highlighted item if there is one, otherwise start a new line
 vim.keymap.set('i', '<CR>', function()
   if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ 'selected' }).selected ~= -1 then
     return '<C-y>'
@@ -139,11 +152,10 @@ vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist)
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('UserLspConfig', {}),
   callback = function(ev)
-    -- Autocomplete from the language server only, so names aren't listed twice.
-    -- Accepting an item with <C-y> also applies its extra edits, e.g. adding an import.
+    -- Lets <Tab> ask the language server for completions. Accepting an item
+    -- also applies its extra edits, e.g. adding an import.
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if client and client:supports_method('textDocument/completion') then
-      vim.bo[ev.buf].complete = 'o'
       vim.lsp.completion.enable(true, client.id, ev.buf)
     end
 
