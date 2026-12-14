@@ -21,12 +21,6 @@ unset brew
 # fzf installed from git into ~/.fzf
 [ -d "$HOME/.fzf/bin" ] && PATH="$PATH:$HOME/.fzf/bin"
 
-# Globally installed npm packages without sudo
-export PATH="$HOME/.npm-packages/bin:$PATH"
-export N_PREFIX="$HOME/.n"
-
-export PATH="$HOME/dasht/bin:$PATH"
-
 # ~/.local/bin goes first so uv's Python wins over Homebrew's
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -86,7 +80,6 @@ alias fixup='git commit --amend --no-edit'
 alias amend='git commit --amend'
 alias vim='nvim'
 alias nvim='~/Applications/nvim.AppImage'
-alias suggest='gh copilot suggest -t shell'
 alias tmux='tmux -2'
 
 # Notify when a long-running command finishes, e.g. `sleep 10; alert`
@@ -102,7 +95,6 @@ GRE="\[\e[32m\]"
 YEL="\[\e[33m\]"
 BLU="\[\e[34m\]"
 PUR="\[\e[35m\]"
-CYA="\[\e[36m\]"
 WHI="\[\e[37m\]"
 NUL="\[\e[0m\]"
 

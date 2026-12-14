@@ -9,7 +9,7 @@ git clone --recurse-submodules https://github.com/davidrans/dotfiles.git
 sudo apt install stow
 cd dotfiles
 rm ~/.bashrc
-stow bash git rg tmux wezterm
+stow bash git rg tmux
 mkdir -p ~/.local/share/nvim/site/pack/plugins/start
 stow neovim
 ```
